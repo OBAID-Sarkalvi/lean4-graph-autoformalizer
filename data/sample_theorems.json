@@ -1,0 +1,152 @@
+[
+  {
+    "id": "MATHDB-CALC-001",
+    "title": "Algebraic Sum Rule for Convergent Sequences",
+    "domain": "calculus",
+    "difficulty": "introductory",
+    "latex_statement": "Let $(a_n)_{n \\in \\mathbb{N}}$ and $(b_n)_{n \\in \\mathbb{N}}$ be sequences of real numbers. If $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} b_n = M$, then $\\lim_{n \\to \\infty} (a_n + b_n) = L + M$.",
+    "informal_proof_sketch": "Given $\\varepsilon > 0$, choose $N_1, N_2$ such that $|a_n - L| < \\varepsilon/2$ for $n \\ge N_1$ and $|b_n - M| < \\varepsilon/2$ for $n \\ge N_2$; apply the triangle inequality for $n \\ge \\max(N_1, N_2)$.",
+    "dependencies": ["DEF-SEQ-LIMIT", "MATHDB-ANAL-001"],
+    "mathlib_hints": ["Filter.Tendsto.add", "abs_add"]
+  },
+  {
+    "id": "MATHDB-CALC-002",
+    "title": "Squeeze Theorem for Real Sequences",
+    "domain": "calculus",
+    "difficulty": "introductory",
+    "latex_statement": "Let $(a_n), (b_n), (c_n)$ be real sequences satisfying $a_n \\le b_n \\le c_n$ for all $n \\in \\mathbb{N}$. If $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} c_n = L$, then $\\lim_{n \\to \\infty} b_n = L$.",
+    "informal_proof_sketch": "For any $\\varepsilon > 0$, eventually $L - \\varepsilon < a_n \\le b_n \\le c_n < L + \\varepsilon$, bounding $|b_n - L| < \\varepsilon$.",
+    "dependencies": ["DEF-SEQ-LIMIT", "AXIOM-REAL-ORDER"],
+    "mathlib_hints": ["tendsto_of_tendsto_of_tendsto_of_le_of_le", "abs_lt"]
+  },
+  {
+    "id": "MATHDB-CALC-003",
+    "title": "Differentiability at a Point Implies Continuity",
+    "domain": "calculus",
+    "difficulty": "introductory",
+    "latex_statement": "Let $f : \\mathbb{R} \\to \\mathbb{R}$ and $x_0 \\in \\mathbb{R}$. If $f$ is differentiable at $x_0$, meaning $\\lim_{x \\to x_0} \\frac{f(x) - f(x_0)}{x - x_0} = f'(x_0)$ exists in $\\mathbb{R}$, then $\\lim_{x \\to x_0} f(x) = f(x_0)$.",
+    "informal_proof_sketch": "Write $f(x) - f(x_0) = \\frac{f(x) - f(x_0)}{x - x_0} (x - x_0)$ for $x \\ne x_0$ and apply the product rule for limits as $x \\to x_0$.",
+    "dependencies": ["DEF-DERIVATIVE-POINT", "DEF-CONTINUOUS-AT"],
+    "mathlib_hints": ["DifferentiableAt.continuousAt", "HasDerivAt.continuousAt"]
+  },
+  {
+    "id": "MATHDB-CALC-004",
+    "title": "Rolle's Theorem on a Closed Interval",
+    "domain": "calculus",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $a < b$ be real numbers and $f : \\mathbb{R} \\to \\mathbb{R}$ be continuous on $[a, b]$ and differentiable on $(a, b)$. If $f(a) = f(b)$, then there exists $c \\in (a, b)$ such that $f'(c) = 0$.",
+    "informal_proof_sketch": "By the Extreme Value Theorem, $f$ attains its maximum and minimum on $[a, b]$. If either extremum lies in $(a, b)$, Fermat's interior extremum theorem gives $f'(c) = 0$; otherwise $f$ is constant.",
+    "dependencies": ["DEF-CONTINUOUS-ON", "DEF-DERIVATIVE-OPEN", "THM-EXTREME-VALUE", "THM-FERMAT-EXTREMUM"],
+    "mathlib_hints": ["exists_deriv_eq_zero", "ContinuousOn", "Set.Icc", "Set.Ioo"]
+  },
+  {
+    "id": "MATHDB-CALC-005",
+    "title": "Lagrange Mean Value Theorem",
+    "domain": "calculus",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $a < b$ be real numbers and $f : \\mathbb{R} \\to \\mathbb{R}$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then there exists $c \\in (a, b)$ such that $f'(c) = \\frac{f(b) - f(a)}{b - a}$.",
+    "informal_proof_sketch": "Define the auxiliary function $g(x) = f(x) - \\frac{f(b) - f(a)}{b - a}(x - a)$, verify $g(a) = g(b)$, and apply Rolle's Theorem to $g$.",
+    "dependencies": ["MATHDB-CALC-004", "DEF-CONTINUOUS-ON", "DEF-DERIVATIVE-OPEN"],
+    "mathlib_hints": ["exists_deriv_eq_slope", "exists_hasDerivAt_eq_slope"]
+  },
+  {
+    "id": "MATHDB-ANAL-001",
+    "title": "Triangle Inequality on Real Numbers",
+    "domain": "real_analysis",
+    "difficulty": "introductory",
+    "latex_statement": "For all real numbers $x, y \\in \\mathbb{R}$, $|x + y| \\le |x| + |y|$.",
+    "informal_proof_sketch": "Combine $-|x| \\le x \\le |x|$ and $-|y| \\le y \\le |y|$ by addition to obtain $-(|x| + |y|) \\le x + y \\le |x| + |y|$.",
+    "dependencies": ["AXIOM-ORDERED-FIELD", "DEF-ABS-VALUE"],
+    "mathlib_hints": ["abs_add", "abs_le"]
+  },
+  {
+    "id": "MATHDB-ANAL-002",
+    "title": "Reverse Triangle Inequality",
+    "domain": "real_analysis",
+    "difficulty": "introductory",
+    "latex_statement": "For all real numbers $x, y \\in \\mathbb{R}$, $\\bigl| |x| - |y| \\bigr| \\le |x - y|$.",
+    "informal_proof_sketch": "Apply the triangle inequality to $x = (x - y) + y$ and $y = (y - x) + x$ to obtain $|x| - |y| \\le |x - y|$ and $|y| - |x| \\le |x - y|$.",
+    "dependencies": ["MATHDB-ANAL-001", "DEF-ABS-VALUE"],
+    "mathlib_hints": ["abs_abs_sub_abs_le_abs_sub", "abs_sub_abs_le_abs_sub"]
+  },
+  {
+    "id": "MATHDB-ANAL-003",
+    "title": "Every Cauchy Sequence of Real Numbers is Bounded",
+    "domain": "real_analysis",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $(a_n)_{n \\in \\mathbb{N}}$ be a Cauchy sequence in $\\mathbb{R}$, meaning for every $\\varepsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|a_m - a_n| < \\varepsilon$ for all $m, n \\ge N$. Then there exists $M > 0$ such that $|a_n| \\le M$ for all $n \\in \\mathbb{N}$.",
+    "informal_proof_sketch": "Choose $N$ for $\\varepsilon = 1$ so $|a_n| < |a_N| + 1$ for all $n \\ge N$, and take $M = 1 + \\max(\\{|a_0|, \\dots, |a_N|\\})$.",
+    "dependencies": ["DEF-CAUCHY-SEQ", "MATHDB-ANAL-001", "LEM-FINSET-MAX"],
+    "mathlib_hints": ["CauchySeq.bddAbove", "Metric.cauchySeq_iff", "Finset.sup"]
+  },
+  {
+    "id": "MATHDB-ANAL-004",
+    "title": "Uniform Continuity Implies Pointwise Continuity",
+    "domain": "real_analysis",
+    "difficulty": "introductory",
+    "latex_statement": "Let $f : \\mathbb{R} \\to \\mathbb{R}$ be uniformly continuous, meaning for every $\\varepsilon > 0$ there exists $\\delta > 0$ such that for all $x, y \\in \\mathbb{R}$, $|x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$. Then $f$ is continuous at every $x_0 \\in \\mathbb{R}$.",
+    "informal_proof_sketch": "Given $x_0 \\in \\mathbb{R}$ and $\\varepsilon > 0$, reuse the same $\\delta > 0$ provided by uniform continuity independent of $x_0$.",
+    "dependencies": ["DEF-UNIFORM-CONT", "DEF-CONTINUOUS-AT"],
+    "mathlib_hints": ["UniformContinuous.continuous", "Metric.uniformContinuous_iff"]
+  },
+  {
+    "id": "MATHDB-ANAL-005",
+    "title": "Uniqueness of Fixed Point for Strict Contractions",
+    "domain": "real_analysis",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $f : \\mathbb{R} \\to \\mathbb{R}$ satisfy $|f(x) - f(y)| \\le k |x - y|$ for all $x, y \\in \\mathbb{R}$ where $0 \\le k < 1$. If $f(p) = p$ and $f(q) = q$, then $p = q$.",
+    "informal_proof_sketch": "Observe $|p - q| = |f(p) - f(q)| \\le k |p - q|$, which rearranges to $(1 - k)|p - q| \\le 0$; since $1 - k > 0$ and $|p - q| \\ge 0$, we conclude $|p - q| = 0$.",
+    "dependencies": ["DEF-CONTRACTION-MAP", "DEF-ABS-VALUE", "AXIOM-REAL-ORDER"],
+    "mathlib_hints": ["ContractingWith", "abs_nonneg", "eq_of_abs_sub_eq_zero"]
+  },
+  {
+    "id": "MATHDB-LINALG-001",
+    "title": "Kernel of a Linear Map is Closed Under Linear Combinations",
+    "domain": "linear_algebra",
+    "difficulty": "introductory",
+    "latex_statement": "Let $V, W$ be vector spaces over a field $K$ and $T : V \\to W$ be a $K$-linear map. If $u, v \\in V$ satisfy $T(u) = 0$ and $T(v) = 0$, then for all scalars $\\alpha, \\beta \\in K$, $T(\\alpha u + \\beta v) = 0$.",
+    "informal_proof_sketch": "By linearity of $T$, $T(\\alpha u + \\beta v) = \\alpha T(u) + \\beta T(v) = \\alpha \\cdot 0 + \\beta \\cdot 0 = 0$.",
+    "dependencies": ["DEF-VECTOR-SPACE", "DEF-LINEAR-MAP", "DEF-KERNEL"],
+    "mathlib_hints": ["LinearMap.map_add", "LinearMap.map_smul", "LinearMap.mem_ker"]
+  },
+  {
+    "id": "MATHDB-LINALG-002",
+    "title": "Injectivity of a Linear Map via Trivial Kernel",
+    "domain": "linear_algebra",
+    "difficulty": "introductory",
+    "latex_statement": "Let $V, W$ be vector spaces over a field $K$ and $T : V \\to W$ be a $K$-linear map. Then $T$ is injective if and only if for every $v \\in V$, $T(v) = 0 \\implies v = 0$.",
+    "informal_proof_sketch": "Forward: $T(v) = 0 = T(0)$ implies $v = 0$. Converse: $T(u) = T(v)$ implies $T(u - v) = 0$, so $u - v = 0$ and $u = v$.",
+    "dependencies": ["DEF-LINEAR-MAP", "DEF-KERNEL", "DEF-INJECTIVE"],
+    "mathlib_hints": ["LinearMap.ker_eq_bot", "map_sub", "sub_eq_zero"]
+  },
+  {
+    "id": "MATHDB-LINALG-003",
+    "title": "Eigenvalues of an Idempotent Linear Operator lie in {0, 1}",
+    "domain": "linear_algebra",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $V$ be a vector space over a field $K$ and $P : V \\to V$ be a $K$-linear operator satisfying $P \\circ P = P$. If $v \\in V$ is nonzero and $P(v) = \\lambda v$ for some $\\lambda \\in K$, then $\\lambda = 0$ or $\\lambda = 1$.",
+    "informal_proof_sketch": "Apply $P$ to $P(v) = \\lambda v$ to get $P(P(v)) = \\lambda^2 v$. Since $P(P(v)) = P(v) = \\lambda v$, we have $(\\lambda^2 - \\lambda)v = 0$; since $v \\ne 0$ over a field, $\\lambda(\\lambda - 1) = 0$.",
+    "dependencies": ["DEF-LINEAR-MAP", "DEF-EIGENVALUE", "AXIOM-FIELD-DOMAIN"],
+    "mathlib_hints": ["smul_eq_zero", "sub_eq_zero", "mul_eq_zero"]
+  },
+  {
+    "id": "MATHDB-LINALG-004",
+    "title": "Rank-Nullity Theorem for Finite-Dimensional Vector Spaces",
+    "domain": "linear_algebra",
+    "difficulty": "advanced_undergrad",
+    "latex_statement": "Let $V, W$ be vector spaces over a field $K$ with $V$ finite-dimensional, and let $T : V \\to W$ be a $K$-linear map. Then $\\dim_K(\\operatorname{im} T) + \\dim_K(\\ker T) = \\dim_K(V)$.",
+    "informal_proof_sketch": "Extend a basis $\\{u_1, \\dots, u_k\\}$ of $\\ker T$ to a basis $\\{u_1, \\dots, u_k, w_1, \\dots, w_r\\}$ of $V$ and verify that $\\{T(w_1), \\dots, T(w_r)\\}$ forms a basis of $\\operatorname{im} T$.",
+    "dependencies": ["DEF-LINEAR-MAP", "DEF-KERNEL", "DEF-IMAGE", "THM-BASIS-EXTENSION"],
+    "mathlib_hints": ["LinearMap.finrank_range_add_finrank_ker", "Module.Finite", "Module.finrank"]
+  },
+  {
+    "id": "MATHDB-LINALG-005",
+    "title": "Cyclic Invariance of Matrix Trace for Square Matrices",
+    "domain": "linear_algebra",
+    "difficulty": "intermediate",
+    "latex_statement": "Let $K$ be a commutative ring and $n \\in \\mathbb{N}$. For any $n \\times n$ matrices $A, B \\in M_n(K)$, $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$.",
+    "informal_proof_sketch": "Expand $\\operatorname{tr}(AB) = \\sum_{i=1}^n \\sum_{j=1}^n A_{ij} B_{ji}$, swap summation order, and use commutativity of multiplication in $K$ to obtain $\\sum_{j=1}^n \\sum_{i=1}^n B_{ji} A_{ij} = \\operatorname{tr}(BA)$.",
+    "dependencies": ["DEF-MATRIX-MUL", "DEF-MATRIX-TRACE", "LEM-FINSET-SUM-COMM"],
+    "mathlib_hints": ["Matrix.trace_mul_comm", "Matrix.trace", "Finset.sum_comm"]
+  }
+]
