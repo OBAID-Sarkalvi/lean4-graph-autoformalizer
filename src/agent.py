@@ -111,7 +111,12 @@ class GeminiCodeGenerator:
         model_name: str | None = None,
         temperature: float = 0.2,
     ) -> None:
-        load_dotenv()
+        # Load `.env` from repository root first, falling back to current working directory
+        repo_env = Path(__file__).resolve().parent.parent / ".env"
+        if repo_env.is_file():
+            load_dotenv(repo_env)
+        else:
+            load_dotenv()
         resolved_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
         if not resolved_key or resolved_key == "your_google_ai_studio_api_key_here":
             raise ValueError(

@@ -313,6 +313,19 @@ def plot_benchmark_comparison(
     plt.close(fig)
 
 
+def _print_attempt_trace(label: str, run: FormalizationRunResult) -> None:
+    """Print detailed per-iteration Lean 4 code and verifier feedback when --verbose is active."""
+    for att in run.attempts:
+        print(
+            f"\n    --- [{label} | Iteration {att.iteration}/{run.max_iters} "
+            f"| LLM {att.llm_latency_ms:.0f} ms] ---",
+            flush=True,
+        )
+        for code_line in att.lean_code.splitlines():
+            print(f"    | {code_line}", flush=True)
+        print(f"    Verifier -> {att.verification.format_feedback_for_llm()}", flush=True)
+
+
 def run_benchmark(
     dataset_path: Path,
     output_dir: Path,
@@ -320,18 +333,19 @@ def run_benchmark(
     limit: int | None = None,
     model_name: str | None = None,
     offline_mock: bool = False,
+    verbose: bool = False,
 ) -> pd.DataFrame:
     """Execute Single-Shot vs. Iterative Repair evaluation and save CSV + PNG artifacts."""
     theorems = load_theorems(dataset_path, limit=limit)
     verifier = LeanVerifier()
 
-    print("=" * 74)
-    print("MathDB -> Lean 4 Autoformalizer Benchmark")
-    print(f"Dataset        : {dataset_path} ({len(theorems)} theorems)")
-    print(f"Verifier Mode  : {verifier.mode}" + (f" ({verifier.lean_path})" if verifier.lean_path else ""))
-    print(f"Repair Budget  : max_iters={max_iters}")
-    print(f"LLM Backend    : {'OfflineMockGenerator (--offline-mock)' if offline_mock else (model_name or 'GEMINI_MODEL / gemini-3.8-flash')}")
-    print("=" * 74)
+    print("=" * 74, flush=True)
+    print("Lean 4 Graph Autoformalizer Benchmark", flush=True)
+    print(f"Dataset        : {dataset_path} ({len(theorems)} theorems)", flush=True)
+    print(f"Verifier Mode  : {verifier.mode}" + (f" ({verifier.lean_path})" if verifier.lean_path else ""), flush=True)
+    print(f"Repair Budget  : max_iters={max_iters}", flush=True)
+    print(f"LLM Backend    : {'OfflineMockGenerator (--offline-mock)' if offline_mock else (model_name or 'GEMINI_MODEL / gemini-3.8-flash')}", flush=True)
+    print("=" * 74, flush=True)
 
     if offline_mock:
         ss_agent = LeanAutoformalizerAgent(verifier=verifier, generator=OfflineMockGenerator())
@@ -345,12 +359,16 @@ def run_benchmark(
     iterative_runs: list[FormalizationRunResult] = []
 
     for idx, thm in enumerate(theorems, start=1):
-        print(f"\n[{idx:02d}/{len(theorems):02d}] {thm.id} — {thm.title} ({thm.domain})")
+        print(f"\n[{idx:02d}/{len(theorems):02d}] {thm.id} — {thm.title} ({thm.domain})", flush=True)
+        if verbose:
+            print(f"  LaTeX: {thm.latex_statement}", flush=True)
 
         # 1. Single-Shot baseline (1 attempt, zero compiler feedback)
         ss_run = ss_agent.formalize(thm, max_iters=1)
         ss_status = "PASS" if ss_run.succeeded else f"FAIL ({first_error_category(ss_run, 0)})"
-        print(f"  Single-Shot (k=1)      : {ss_status}")
+        print(f"  Single-Shot (k=1)      : {ss_status}", flush=True)
+        if verbose:
+            _print_attempt_trace("Single-Shot", ss_run)
 
         # 2. Iterative Compiler-Feedback agent (up to max_iters attempts)
         it_run = it_agent.formalize(thm, max_iters=max_iters)
@@ -359,7 +377,9 @@ def run_benchmark(
             it_status = f"PASS at iter {it_run.solved_at_iteration}/{max_iters}"
         else:
             it_status = f"FAIL after {it_run.iterations_used} iters ({first_error_category(it_run, -1)})"
-        print(f"  Iterative   (k<={max_iters})     : {it_status}")
+        print(f"  Iterative   (k<={max_iters})     : {it_status}", flush=True)
+        if verbose:
+            _print_attempt_trace("Iterative", it_run)
 
         rows.append(
             BenchmarkSummaryRow(
@@ -441,6 +461,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Run end-to-end pipeline verification using deterministic mock LLM responses (no API key needed).",
     )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Print the LaTeX input, generated Lean 4 code, and verifier diagnostics for every attempt.",
+    )
     return parser.parse_args()
 
 
@@ -453,4 +479,5 @@ if __name__ == "__main__":
         limit=cli_args.limit,
         model_name=cli_args.model,
         offline_mock=cli_args.offline_mock,
+        verbose=cli_args.verbose,
     )
